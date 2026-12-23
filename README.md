@@ -1,6 +1,6 @@
 # Claude Village: a Palm Pre that shows what Claude is up to
 
-I had an old Palm Pre Plus and a question: could it sit on my desk and show me what Claude Code is doing? Now it does. The phone runs a tiny pixel village, and every Claude agent on my Mac is a little character living in it. They walk to the library to read, the workshop to edit, and the forge to run commands. When one of them needs me, it stops, waves, and puts a big **?** over its head.
+I had an old Palm Pre Plus and a question: could it sit on my desk and show me what Claude Code is doing? Now it does. The phone runs a tiny pixel village, and every Claude agent on my Mac is a little character living in it. They walk to the library to read, the workshop to edit, and the forge to run commands. When one of them needs me, it stops, waves, and puts a big **?** over its head. If it only needs permission, I can tap OK right on the phone.
 
 **Website and playable demo:** [jeaimehpc.com/claude-palmpre-gadget](http://jeaimehpc.com/claude-palmpre-gadget/)
 
@@ -41,13 +41,39 @@ I had an old Palm Pre Plus and a question: could it sit on my desk and show me w
 | Dizzy with an **x** | It hit an error |
 | Dark screen, "Lost your Mac" | The phone can't reach the Mac, so it won't show you old news |
 
-Swipe to see the other side of the village. Tap a character for its details.
+Swipe to see the other side of the village. Tap a character for its details, or tap a house to go inside.
 
-| A question | Mac offline |
-|---|---|
-| ![A character asking a question](docs/images/phone-question.png) | ![The village gone dark](docs/images/phone-offline.png) |
+| The village | Inside a house | Asking permission | Mac offline |
+|---|---|---|---|
+| ![The village with a sign on each house](docs/images/phone-village.png) | ![A room with the project's goal, status and four helpers](docs/images/phone-house.png) | ![A permission request with No and OK buttons](docs/images/phone-approve.png) | ![The village gone dark](docs/images/phone-offline.png) |
 
-<sub>Both are exact screenshots saved by the Pre itself.</sub>
+<sub>All four are exact screenshots saved by the Pre itself. The first three show the demo.</sub>
+
+## Go inside
+
+Tap a house and you're in the room. The board on the wall has the project's **goal** (your last real request) and its **status**. Its helpers are all there, even the ones out working in the village. Tap one to find out what it was sent to do. Tap the doormat to leave.
+
+## The signs on the houses
+
+If the project has its own icon or a website, the house gets that favicon. The Mac looks for an icon file first, then a website in `package.json`, a `CNAME` file, or the GitHub repo's homepage. No icon? It gets a drawing of what kind of project it is: a globe for websites, a robot for hardware, a snake for Python, a book for documents, and so on.
+
+## Say OK from the phone
+
+When Claude Code needs permission, the phone shows the request with **No** and **OK** buttons. It's off unless you ask for it:
+
+```bash
+node hooks/install.js --approve
+```
+
+A tap on that phone lets Claude do something on your Mac, so I was picky:
+
+- You see the whole request, word for word. If it doesn't fit, there's no OK button and you answer on the Mac.
+- OK takes two taps. No takes one. Neither works for the first second, so you can't hit it by accident.
+- It only ever says yes to that one request. There's no "always allow."
+- Requests are encrypted and answers are signed, with a key that goes to the phone over the USB cable.
+- The usual question is meant to stay on the Mac too, so you can answer in either place.
+- Keep the phone where you trust people. Anyone who can touch it can tap OK.
+- The key also sits in a file on your Mac that programs running as you can read, so this is a convenience, not a security wall.
 
 ## How it works
 
@@ -91,18 +117,28 @@ If your Mac's address changes, run `tools/deploy.sh` again. If Wi-Fi won't coope
 
 ## Privacy
 
-The phone gets the project folder's name, the kind of agent, its state, and the kind of work. That's it. Prompts, code, commands and file names are thrown away by the server, and there's a test that checks.
+**The village view** gets the project folder's name, the kind of agent, its state, the kind of work, and the house's icon. That's it, and there's a test that checks.
+
+**Inside a house**, and when asking permission, the phone needs more: your last request, a short description of the current step, helper jobs, and the exact thing you're approving. That part is encrypted on its way to the phone, and the server only keeps it in memory. Anything that looks like a password or key is hidden from the goal and status, but that's a best guess. Permission requests are shown exactly as they are. Set `"details": false` in the config to turn the inside view off.
 
 - The server only talks to your home network, and only to an app that has your secret key.
 - Only your own Mac can send it events.
-- It's plain HTTP, because a phone this old can't do modern encryption. Someone already on your Wi-Fi could read the status or the key. Don't run this on a network you don't trust.
+- It's plain HTTP, because a phone this old can't do modern encryption. Someone already on your Wi-Fi could read the village view and the key for it, but not the insides of houses or permission requests. Don't run this on a network you don't trust.
 - Set `"hideNames": true` in `~/.config/claude-palmpre-gadget/config.json` and restart the server to show "Session 1" instead of project names.
 
 And please don't browse the web on a phone that stopped getting updates in 2011.
 
 ## What about Claude Duet?
 
-Duet runs in Anthropic's cloud, so my Mac's hooks never see it, and I couldn't find an official way to ask what it's doing. I'd rather say "no status" than make something up. The character and the house are ready for the day there is one.
+Duet runs in Anthropic's cloud, so my Mac's hooks never see it, and I couldn't find an official way to ask what it's doing. I'd rather say "no status" than make something up.
+
+You can still give your Duet projects houses. You keep the list, and the phone says it isn't live:
+
+```bash
+tools/duet.js "Trip plan" --goal "Plan the June road trip"
+tools/duet.js "Trip plan" working      # or question, done, listed
+tools/duet.js "Trip plan" remove
+```
 
 ## Good to know
 
@@ -121,7 +157,7 @@ Duet runs in Anthropic's cloud, so my Mac's hooks never see it, and I couldn't f
 | `hooks/` | The hook script and its installer |
 | `phone/` | The app that runs on the Pre |
 | `tools/` | Art generator, installer, screenshots, Wi-Fi, USB backup |
-| `test/` | `node --test test/state.test.js` |
+| `test/` | `node --test test/state.test.js` and `node test/tap.e2e.js` (taps the real buttons in Chrome) |
 | `docs/` | The website |
 | `PICKUPANDGO.md` | Where things stand, so I (or Claude) can pick it back up |
 

@@ -3,12 +3,13 @@
 Start here to continue the project, whether you're me or Claude.
 
 ## Where it stands
-**Working, December 23, 2026.** The village runs on the Palm Pre Plus over Wi-Fi with live Claude Code status.
+**Working, December 23, 2026.** The village runs on the Palm Pre Plus over Wi-Fi with live Claude Code status, house interiors, project signs and permission buttons.
 
 ## Check on it
 ```bash
 tools/service.sh status              # phoneSeenSecondsAgo should be 0 to 2
-node --test test/state.test.js       # 7 tests
+node --test test/state.test.js       # 14 tests
+node test/tap.e2e.js                # taps the permission buttons in Chrome
 tools/snap.sh /tmp/pre.png           # exact screenshot from the phone (USB plugged in)
 ```
 
@@ -23,7 +24,8 @@ tools/snap.sh /tmp/pre.png           # exact screenshot from the phone (USB plug
 Preview in a browser first: open `phone/index.html?demo`. Add `&at=22` to freeze a moment.
 
 ## What lives outside this repo
-- `~/.config/claude-palmpre-gadget/config.json`: port and secret key. Never commit it.
+- `~/.config/claude-palmpre-gadget/config.json`: port and secret keys. Never commit it.
+- `~/.config/claude-palmpre-gadget/duet.json`: the Duet project list, once there is one.
 - `~/Library/LaunchAgents/com.jeaimehp.claudevillage.plist`: starts the server at login.
 - `~/.claude/settings.json`: the hooks. The installer leaves a `.before-village-...` backup beside it.
 - The phone backup and the Palm SDK sit in the folder above this one. The backup is personal, so keep it out of here.
@@ -37,11 +39,13 @@ Preview in a browser first: open `phone/index.html?demo`. Add `&at=22` to freeze
 - **The webcam sees a white screen** unless you dim the phone. Its normal brightness here is 40.
 
 ## Not done yet
+- [ ] **First real OK with a finger.** "No" was tested with a real Claude session. OK was only tested on made-up requests, on purpose.
+- [ ] Confirm the Mac's own permission question stays up while the phone is asking.
 - [ ] Overnight run: does the screen stay on, and how warm does it get?
-- [ ] Claude Duet status. There was no official way to read it as of December 2026.
-- [ ] Test with lots of real sessions at once. Only the demo has had a crowd.
+- [ ] Claude Duet status. There was no official way to read it as of December 2026, so `tools/duet.js` keeps a list by hand.
+- [ ] Test with lots of real sessions at once. 20 pretend agents ran fine at about 11 frames a second.
 - [ ] Swiping and tapping, tried by an actual finger.
-- [ ] Maybe: answer or approve from the phone.
+- [ ] Maybe: answer multiple-choice questions from the phone.
 
 ## Log
 **December 23, 2026**
@@ -53,4 +57,8 @@ Preview in a browser first: open `phone/index.html?demo`. Add `&at=22` to freeze
 6. Restyled it like a handheld monster game. Put it on the phone. The session building the village walked into it.
 7. Redrew the characters after the Claude Code mascot. Wizard cap out, headset in.
 8. Pulled the plug on the server: the phone went dark, then recovered by itself.
-9. Wrote the docs and the website.
+9. Wrote the docs and the website, and published them.
+10. Permission requests on the phone: encrypted, signed, two taps for OK.
+11. Duet projects from a hand-kept list.
+12. House interiors with goal, status and helpers. A second real session moved in during testing.
+13. Favicons and project drawings on the houses.

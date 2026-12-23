@@ -1,7 +1,7 @@
 'use strict';
 // Turns Claude Code hook events into a small, safe picture of who is doing what.
-// Only the fields read here are kept. Prompts, commands, code and file names are never stored.
-const crypto = require('crypto');
+// view() is the public picture: names, states and kinds of work. house() has the goal and current step, for the encrypted inside view.
+const crypto = require('crypto'), { tidy, isGoal, step, fromLog } = require('./details');
 const path = require('path');
 
 const MIN = 60 * 1000;
@@ -33,8 +33,8 @@ class World {
     if (name === 'SessionEnd') return this.sessions.delete(id);
     let s = this.sessions.get(id);
     if (!s) { s = { id, s: 'idle', a: 'rest', since: t, seen: t, helpers: new Map() }; this.sessions.set(id, s); }
-    if (typeof e.cwd === 'string' && !s.n) s.n = clean(path.basename(e.cwd), 24) || 'home';
-    s.seen = t;
+    if (typeof e.cwd === 'string' && !s.n) s.dir = e.cwd, s.n = clean(path.basename(e.cwd), 24) || 'home';
+    s.seen = t; if (typeof e.transcript_path === 'string') s.file = e.transcript_path;
     let who = s;
     if (typeof e.agent_id === 'string' && name !== 'SubagentStop') {
       const h = hash(e.agent_id);
@@ -43,10 +43,12 @@ class World {
     }
     switch (name) {
       case 'SessionStart': if (e.source !== 'compact') this.set(s, 'idle', 'rest'); break;
-      case 'UserPromptSubmit': this.set(s, 'work', 'think'); break;
-      case 'SubagentStart': this.set(who, 'work', 'think'); break;
+      case 'UserPromptSubmit': this.set(s, 'work', 'think'); s.now = ''; if (isGoal(e.prompt)) s.goal = tidy(e.prompt, 200); break;
+      case 'SubagentStart': this.set(who, 'work', 'think'); this.brief(s, who); break;
       case 'SubagentStop': if (e.agent_id) s.helpers.delete(hash(e.agent_id)); break;
       case 'PreToolUse':
+        who.now = step(e); if (who !== s && !who.job) this.brief(s, who);
+        if (/^(Agent|Task)$/.test(e.tool_name) && e.tool_input) (s.jobs = (s.jobs || []).slice(-19)).push({ type: clean(e.tool_input.subagent_type || 'general-purpose', 20), job: tidy(e.tool_input.description, 80) });
         if (ASKING[e.tool_name]) this.set(who, 'ask', 'question'); else this.set(who, 'work', activity(e.tool_name));
         break;
       case 'PostToolUse': case 'PostToolUseFailure': case 'PermissionDenied':
@@ -63,6 +65,15 @@ class World {
     }
     return true;
   }
+  // A helper's job is the description it was launched with, matched by kind in launch order.
+  brief(s, h) { const l = s.jobs || [], i = l.findIndex(j => j.type === h.n); if (i >= 0) h.job = l.splice(i, 1)[0].job; }
+  house(id) {
+    this.sweep(); const s = this.sessions.get(id); if (!s) return null; const t = this.now(), age = x => Math.max(0, Math.round((t - x.since) / 1000));
+    if (!s.goal && s.file) s.goal = fromLog(s.file);
+    return { n: s.n || 'session', goal: s.goal || '', now: s.now || '', s: s.s, a: s.a, t: age(s), in: [...s.helpers.values()].slice(0, 6).map(h => ({ id: h.id, n: h.n, job: h.job || '', now: h.now || '', s: h.s, a: h.a, t: age(h) })) };
+  }
+  nameOf(sid) { const s = this.sessions.get(hash(sid)); return s && s.n || 'Claude'; }
+  answered(e) { const s = this.sessions.get(hash(e.session_id)), w = s && (e.agent_id ? s.helpers.get(hash(e.agent_id)) : s); if (w && w.s === 'ask') this.set(w, 'work', 'think'); }
   asking(s) { return s.s === 'ask' || [...s.helpers.values()].some(h => h.s === 'ask'); }
 
   sweep() {
@@ -82,7 +93,8 @@ class World {
     for (const s of this.sessions.values()) {
       i++;
       const age = x => Math.max(0, Math.round((t - x.since) / 1000));
-      out.push({ id: s.id, k: 'code', n: hide ? 'Session ' + i : s.n || 'session', s: s.s, a: s.a, t: age(s) });
+      const sign = opts && opts.signs ? opts.signs.of(s.dir) : null;
+      out.push({ id: s.id, i: sign ? sign.kind : undefined, pic: sign && sign.png ? 1 : undefined, k: 'code', n: hide ? 'Session ' + i : s.n || 'session', s: s.s, a: s.a, t: age(s) });
       for (const h of s.helpers.values()) out.push({ id: h.id, p: s.id, k: 'helper', n: h.n, s: h.s, a: h.a, t: age(h) });
     }
     return { v: 1, agents: out, duet: 'unavailable' };

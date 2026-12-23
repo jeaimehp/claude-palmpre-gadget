@@ -155,6 +155,40 @@ def world():
     ground(); library(); tower(); forge(); studio(); duet(); campfire(); huts(); far_side()
     tree(56, 44); tree(105, 44); fence(62, 80, 4); flowers(63, 90, 5); flowers(90, 118, 1, (248,216,96)); signpost(51, 50); signpost(100, 50)
     up(W).quantize(200, dither=Image.Dither.NONE).save(os.path.join(OUT, 'world.png'), optimize=True)
+def room():
+    global W, D
+    W0, D0 = W, D; W = Image.new('RGB', (160, 140), (232, 192, 136)); D = ImageDraw.Draw(W)
+    for y in range(34, 140, 9):
+        rr(0, y, 160, 1, (208, 160, 104))
+        for x in range((y // 9 % 2) * 20, 160, 40): rr(x, y, 1, 9, (208, 160, 104))
+    rr(0, 0, 160, 34, (248, 240, 216)); rr(0, 0, 160, 4, (120, 88, 72)); rr(0, 30, 160, 4, (184, 128, 88)); rr(0, 34, 160, 2, (184, 144, 96))
+    for x in range(6, 160, 12): rr(x, 6, 1, 24, (240, 224, 192))
+    box(8, 8, 30, 34, (168, 112, 72))                                   # bookshelf
+    for j in range(3):
+        rr(10, 11 + j*10, 26, 7, (112, 72, 48))
+        for i, c in enumerate(((232,88,80),(80,136,224),(248,208,88),(96,184,96),(176,112,216),(232,88,80),(80,136,224),(248,248,248))): rr(11 + i*3, 11 + j*10 + (i*j) % 2, 2, 7 - (i*j) % 2, c)
+    window(122, 9, 26, 15); rr(134, 9, 2, 15, INK); rr(120, 7, 4, 20, (232,112,104)); rr(146, 7, 4, 20, (232,112,104))
+    box(58, 38, 44, 12, (200, 136, 88)); rr(58, 38, 44, 3, (224, 168, 112)); box(70, 24, 20, 14, (72, 80, 104)); rr(72, 26, 16, 9, (120, 208, 160)); rr(74, 28, 8, 1, (248,248,248)); rr(74, 31, 11, 1, (248,248,248)); rr(78, 39, 8, 2, (232,232,240)) # desk
+    D.ellipse((28, 70, 132, 126), fill=(200, 80, 88)); D.ellipse((32, 73, 128, 123), fill=(240, 216, 168)); D.ellipse((36, 76, 124, 120), fill=(224, 112, 112))  # rug
+    for x in (9, 151): D.ellipse((x-7, 44, x+7, 60), fill=(24,72,64)); D.ellipse((x-6, 45, x+6, 59), fill=(80,176,104)); box(x-4, 58, 8, 7, (208,120,80))
+    rr(66, 126, 28, 14, INK); rr(68, 128, 24, 12, (120, 176, 112)); rr(70, 130, 20, 1, (160, 208, 144)); rr(70, 134, 20, 1, (160, 208, 144))  # doormat
+    up(W).quantize(128, dither=Image.Dither.NONE).save(os.path.join(OUT, 'room.png'), optimize=True); W, D = W0, D0
+def signs():
+    '''Twelve pixel drawings of what a project is: gear, web, python, phone, robot, book, chart, terminal, app, game, note.'''
+    global W, D
+    W0, D0 = W, D; W = Image.new('RGB', (12*11, 12), (248,248,248)); D = ImageDraw.Draw(W); b, r, g, y, p, k = (72,128,224), (224,80,72), (72,168,88), (240,184,48), (160,104,208), (56,56,72)
+    D.ellipse((2,2,9,9), fill=(120,128,152)); [rr(x, yy, 2, 2, (120,128,152)) for x, yy in ((5,0),(5,10),(0,5),(10,5),(2,2),(8,2),(2,8),(8,8))]; rr(5, 5, 2, 2, (248,248,248))
+    D.ellipse((13,1,22,10), fill=b); D.ellipse((16,1,19,10), outline=(200,224,255)); rr(13, 5, 10, 1, (200,224,255)); rr(14, 3, 3, 2, g); rr(18, 7, 3, 2, g)
+    rr(27, 1, 6, 5, b); rr(25, 4, 6, 4, b); rr(29, 6, 6, 4, y); rr(27, 7, 6, 4, y); rr(28, 2, 1, 1, (255,255,255)); rr(31, 9, 1, 1, (255,255,255))
+    rr(39, 0, 6, 12, k); rr(40, 1, 4, 7, (120,208,160)); rr(41, 9, 2, 1, (200,200,216))
+    rr(50, 3, 8, 6, (136,152,184)); rr(53, 0, 2, 3, k); rr(53, 0, 2, 1, r); rr(51, 5, 2, 2, (120,240,240)); rr(55, 5, 2, 2, (120,240,240)); rr(51, 10, 2, 2, k); rr(55, 10, 2, 2, k)
+    rr(61, 2, 10, 8, r); rr(62, 1, 4, 8, (255,248,224)); rr(67, 1, 3, 8, (255,248,224)); [rr(63, q, 2, 1, k) or rr(67, q, 2, 1, k) for q in (3,5,7)]
+    rr(73, 0, 1, 12, k); rr(73, 11, 11, 1, k); rr(75, 7, 2, 4, b); rr(78, 4, 2, 7, g); rr(81, 1, 2, 10, r)
+    rr(84, 1, 12, 10, k); rr(86, 3, 1, 1, g); rr(87, 4, 1, 1, g); rr(88, 5, 1, 1, g); rr(87, 6, 1, 1, g); rr(86, 7, 1, 1, g); rr(90, 8, 4, 1, (248,248,248))
+    D.rounded_rectangle((97,1,106,10), 2, fill=b); D.polygon(((101,3),(104,8),(99,8)), fill=(255,255,255))
+    D.rounded_rectangle((108,3,119,9), 3, fill=p); rr(110, 5, 3, 1, (255,255,255)); rr(111, 4, 1, 3, (255,255,255)); rr(115, 4, 1, 1, y); rr(117, 6, 1, 1, y)
+    rr(123, 1, 1, 8, k); rr(129, 1, 1, 7, k); rr(123, 1, 7, 2, k); rr(121, 8, 3, 2, p); rr(127, 7, 3, 2, (72,176,176))
+    up(W).save(os.path.join(OUT, 'signs.png'), optimize=True); W, D = W0, D0
 def icon():
     im = Image.new('RGBA', (32, 32)); d = ImageDraw.Draw(im); d.rounded_rectangle((1, 1, 30, 30), 7, fill=GR + (255,)); d.rectangle((1, 22, 30, 25), fill=DIRT + (255,))
     c = critter('wave1', scarf=(66,133,190,255)); im.alpha_composite(c, (6, 7)); up(im).save(os.path.join(OUT, '..', 'icon.png'))
@@ -167,4 +201,4 @@ def letters():
         for i in range(95): d.text((i*8, 0), chr(32+i), font=f, fill=1)
         row = Image.new('RGBA', m.size); row.paste(c + (255,), (0, 0), m); im.paste(row, (0, j*8)); im.paste(up(row), (0, 24 + j*16))
     im.save(os.path.join(OUT, 'letters.png'), optimize=True)
-os.makedirs(OUT, exist_ok=True); letters(); sprites(); world(); icon()
+os.makedirs(OUT, exist_ok=True); letters(); sprites(); world(); room(); signs(); icon()
