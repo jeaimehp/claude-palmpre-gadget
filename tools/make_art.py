@@ -21,9 +21,9 @@ def shade(c, f): return tuple(max(0, min(255, int(v * f))) for v in c[:3]) + (25
 # ---------- characters: 20x20 cells, one row each ----------
 FRAMES = ['stand', 'walk1', 'walk2', 'work1', 'work2', 'wave1', 'wave2', 'sleep1', 'sleep2', 'dizzy', 'jump']
 CLAY = (217, 119, 87, 255)
-def critter(frame, body=CLAY, scarf=None, hat=None, small=False, duet=False):
+def critter(frame, body=CLAY, scarf=None, hat=None, small=False, duet=False, guest=None):
     """A blocky little worker: wide body, slim eyes, stubby arms, four legs. Rectangles only."""
-    im = Image.new('RGBA', (20, 20)); d = ImageDraw.Draw(im)
+    im = Image.new('RGBA', (20, 20)); d = ImageDraw.Draw(im); EYE = {'opencode': (128,240,152,255), 'codex': (56,88,216,255), 'agy': (136,232,255,255)}.get(guest, INK)
     def r(x0, y0, x1, y1, c):
         if x1 >= x0 and y1 >= y0: d.rectangle((x0, y0, x1, y1), fill=c)
     lo, hi = shade(body, .82), shade(body, 1.12)
@@ -32,27 +32,38 @@ def critter(frame, body=CLAY, scarf=None, hat=None, small=False, duet=False):
     if asleep: k = 3 if frame == 'sleep1' else 4; top += k; bot = 17
     elif frame == 'jump': top -= 3; bot -= 3
     elif frame in ('walk1', 'walk2', 'work2'): top -= 1; bot -= 1
+    if guest == 'agy' and not asleep: top -= 2; bot -= 2               # Antigravity never touches the ground
     r(x0, top, x1, bot, body); r(x0, top, x1, top, hi); r(x0, bot, x1, bot, lo)
     if duet: teal = (76, 178, 176, 255); r(10, top, x1, bot, teal); r(10, top, x1, top, shade(teal, 1.15)); r(10, bot, x1, bot, shade(teal, .8))
     lc = [lo] * 4 if not duet else [lo, lo, shade((76,178,176), .8), shade((76,178,176), .8)]
     if not asleep:                                                    # four legs
         xs = (x0, x0+3, x1-4, x1-1) if not small else (x0, x0+3, x1-3, x1)
         up_ = {'walk1': (0, 2), 'walk2': (1, 3), 'jump': (0, 1, 2, 3)}.get(frame, ())
-        for i, x in enumerate(xs): r(x, bot+1, x + (0 if small else 1), (bot+1 if i in up_ else 16), lc[i])
+        for i, x in enumerate(xs): r(x, bot+1, x + (0 if small else 1), (bot+1 if i in up_ or guest == 'agy' else 16), lc[i])
     m = top + (3 if small else 4); L, Rr = body, ((76,178,176,255) if duet else body)
     if not asleep:                                                    # stubby arms
         la, ra = {'work1': (-3, 0), 'work2': (0, -3), 'wave1': (0, -6), 'wave2': (0, -4), 'jump': (-5, -5)}.get(frame, (0, 0))
         r(x0-2, m+la, x0-1, m+la+1, L); r(x1+1, m+ra, x1+2, m+ra+1, Rr)
         if ra < -3: r(x1+1, m+ra+1, x1+1, m, Rr)
         if la < -3: r(x0-1, m+la+1, x0-1, m, L)
+    if guest == 'opencode': r(x0+1, top+1, x1-1, bot-2, (32, 36, 48, 255)); r(x1-2, bot-1, x1-1, bot-1, EYE); r(x0+2, top-2, x0+2, top-1, body); r(x0+2, top-3, x0+2, top-3, EYE)   # a little terminal with an antenna
+    if guest == 'codex': r(x0+1, top-1, x1-1, top-1, body); r(x0+2, top-2, x0+4, top-2, hi); r(x1-5, top-2, x1-2, top-2, hi); r(x1-4, top-3, x1-3, top-3, hi)      # a cloud
+    if guest == 'agy': r(x0+1, top+1, x1-1, bot-3, (40, 52, 96, 255)); [r(x0+i*(x1-x0+1)//4, bot-1, x0+(i+1)*(x1-x0+1)//4-1, bot-1, c) for i, c in enumerate(((66,133,244,255), (234,67,53,255), (251,188,5,255), (52,168,83,255)))]  # an astronaut
+    if guest == 'muse':                                               # a gold laurel wreath
+        g1, g2 = (248, 208, 88, 255), (208, 160, 48, 255); r(x0, top, x1, top, g2)
+        for x in range(x0, x1+1, 3): r(x, top-1, x, top-1, g1)
+        r(x0-1, top-2, x0, top-1, g1); r(x1, top-2, x1+1, top-1, g1); r(x0-1, top, x0-1, top+1, g2); r(x1+1, top, x1+1, top+1, g2)
     ey = top + (1 if frame == 'sleep2' else 2); ex = (6, 12) if not small else (7, 12)      # eyes
     for x in ex:
         w = 0 if small else 1
-        if asleep: r(x-1 if small else x, ey+2, x+1, ey+2, INK)
+        if asleep: r(x-1 if small else x, ey+2, x+1, ey+2, EYE)
         elif frame == 'dizzy':
-            for i, j in ((0,0),(2,0),(1,1),(0,2),(2,2)): im.putpixel((x-1+i+(x > 9), ey+j), INK)
-        elif frame == 'jump': r(x, ey+1, x+1, ey+1, INK); im.putpixel((x-1, ey+2), INK); im.putpixel((x+2, ey+2), INK)
-        else: r(x, ey, x+w, ey+2-small, INK)
+            for i, j in ((0,0),(2,0),(1,1),(0,2),(2,2)): im.putpixel((x-1+i+(x > 9), ey+j), EYE)
+        elif frame == 'jump': r(x, ey+1, x+1, ey+1, EYE); im.putpixel((x-1, ey+2), EYE); im.putpixel((x+2, ey+2), EYE)
+        elif guest == 'codex' and not small:                          # its eyes are a prompt: >_
+            if x < 9: [im.putpixel((x+i, ey+j), EYE) for i, j in ((0,0),(1,1),(0,2))]
+            else: r(x-1, ey+2, x+1, ey+2, EYE)
+        else: r(x, ey, x+w, ey+2-small, EYE)
     if scarf: r(x0, bot-(1 if asleep else 2), x1, bot-1, scarf); r(x0+1, bot, x0+2, bot, scarf)
     if duet: r(6, top-3, 6, top-1, INK); r(5, top-4, 7, top-3, (178, 160, 245, 255)); r(13, top-3, 13, top-1, INK); r(12, top-4, 14, top-3, (140, 226, 220, 255))
     if hat:
@@ -61,14 +72,17 @@ def critter(frame, body=CLAY, scarf=None, hat=None, small=False, duet=False):
         if kind == 'hard': r(x0-1, top, x1+1, top, shade(c, .8)); r(x0+1, top-2, x1-1, top-1, c); r(9, top-3, 10, top-3, c)
         if kind == 'beret': r(x0, top-1, x1-1, top, c); r(x0+1, top-2, x1-3, top-2, c); r(8, top-3, 8, top-3, c)
         if kind == 'headset': r(x0+1, top-2, x1-1, top-2, c); r(x0-1, top-1, x0, top-1, c); r(x1, top-1, x1+1, top-1, c); r(x0-1, top, x0, top+2, shade(c, .8)); r(x1, top, x1+1, top+2, shade(c, .8))
-    return outline(im)
+    im = outline(im)
+    if guest == 'agy' and not asleep: ImageDraw.Draw(im).rectangle((x0+2, 17, x1-2, 17), fill=(43, 31, 38, 110))   # its shadow
+    return im
 H = (232, 156, 118, 255)
 ROWS = [dict(scarf=c) for c in ((80,136,232,255), (88,184,96,255), (176,112,216,255), (248,192,72,255))] + [
     dict(small=True, body=H, hat=('brim', (150, 110, 66, 255))),     # explorer
     dict(small=True, body=H, hat=('beret', (74, 122, 190, 255))),    # planner
     dict(small=True, body=H, hat=('headset', (144, 104, 216, 255))), # web researcher
     dict(small=True, body=H, hat=('hard', (248, 200, 72, 255))),     # everyone else
-    dict(body=(140, 118, 220, 255), duet=True)]                      # Claude Duet
+    dict(body=(140, 118, 220, 255), duet=True)] + [                  # Claude Duet
+    dict(body=c, guest=g, small=sm) for sm in (False, True) for g, c in (('opencode', (136,144,164,255)), ('codex', (226,234,252,255)), ('muse', (72,128,240,255)), ('agy', (236,240,248,255)))]  # visitors, then their helpers
 def sprites():
     at = Image.new('RGBA', (20 * len(FRAMES), 20 * len(ROWS)))
     for j, kw in enumerate(ROWS):

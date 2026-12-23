@@ -53,6 +53,28 @@ Swipe to see the other side of the village. Tap a character for its details, or 
 
 Tap a house and you're in the room. The board on the wall has the project's **goal** (your last real request) and its **status**. Its helpers are all there, even the ones out working in the village. Tap one to find out what it was sent to do. Tap the doormat to leave.
 
+## The neighbors
+
+Claude isn't the only one who works here. These can move in too, each with its own character and helpers:
+
+| Agent | Character | What to know |
+|---|---|---|
+| **OpenCode** | A little terminal with an antenna | Shows which model it's using. Mine runs Qwen4 on a computer at home, so its house says "at home." |
+| **Codex** | A cloud with `>_` for eyes | Codex skips new hooks until you OK them. Open `codex` and type `/hooks`. |
+| **Antigravity** | An astronaut who never touches the ground | It can't tell the village when it's waiting for permission. |
+| **Muse Code** | A singer with a gold laurel wreath | This is Meta's coding tool, not the Muse app. Built from its docs. I haven't tried it with the real thing yet. |
+
+```bash
+node hooks/install-others.js opencode codex agy muse     # only the ones you use
+node hooks/install-others.js --remove codex
+```
+
+Restart the agent after adding it. The OK button on the phone is only for Claude Code. For the others, the phone shows you're needed and you answer on the Mac.
+
+![The four neighbors: a terminal, a cloud, a blue singer and an astronaut](docs/images/neighbors.png)
+
+<sub>I drew these characters for this project. They aren't official mascots.</sub>
+
 ## The signs on the houses
 
 If the project has its own icon or a website, the house gets that favicon. The Mac looks for an icon file first, then a website in `package.json`, a `CNAME` file, or the GitHub repo's homepage. No icon? It gets a drawing of what kind of project it is: a globe for websites, a robot for hardware, a snake for Python, a book for documents, and so on.

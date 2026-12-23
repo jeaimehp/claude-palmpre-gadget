@@ -8,7 +8,7 @@ Start here to continue the project, whether you're me or Claude.
 ## Check on it
 ```bash
 tools/service.sh status              # phoneSeenSecondsAgo should be 0 to 2
-node --test test/state.test.js       # 14 tests
+node --test test/state.test.js       # 16 tests
 node test/tap.e2e.js                # taps the permission buttons in Chrome
 tools/snap.sh /tmp/pre.png           # exact screenshot from the phone (USB plugged in)
 ```
@@ -41,6 +41,8 @@ Preview in a browser first: open `phone/index.html?demo`. Add `&at=22` to freeze
 ## Not done yet
 - [ ] **First real OK with a finger.** "No" was tested with a real Claude session. OK was only tested on made-up requests, on purpose.
 - [ ] Confirm the Mac's own permission question stays up while the phone is asking.
+- [ ] **Codex:** open `codex`, type `/hooks` and OK the village hooks, then check it moves in. Not tested with a real session.
+- [ ] **Muse Code:** the `muse` command wasn't installed here. After installing it, run `node hooks/install-others.js muse`. Not tested with the real tool.
 - [ ] Overnight run: does the screen stay on, and how warm does it get?
 - [ ] Claude Duet status. There was no official way to read it as of December 2026, so `tools/duet.js` keeps a list by hand.
 - [ ] Test with lots of real sessions at once. 20 pretend agents ran fine at about 11 frames a second.
@@ -62,3 +64,4 @@ Preview in a browser first: open `phone/index.html?demo`. Add `&at=22` to freeze
 11. Duet projects from a hand-kept list.
 12. House interiors with goal, status and helpers. A second real session moved in during testing.
 13. Favicons and project drawings on the houses.
+14. OpenCode, Codex, Antigravity and Muse Code as neighbors. Real OpenCode (local Qwen4) and Antigravity sessions showed up. My first Antigravity hook made it refuse its own tools, so it now only listens after a tool runs. Don't add a `PreToolUse` hook there.

@@ -98,3 +98,22 @@ test('house signs fit the project and never visit private addresses', async () =
   const own = path.join(d, 'own'); fs.mkdirSync(own); fs.copyFileSync(path.join(__dirname, '../phone/icon.png'), path.join(own, 'favicon.png')); const r = await find(own); assert.equal(r.png.readUInt32BE(16), 24);
   const s = new Signs(async () => ({ kind: 'web', png: null })); s.of('/x/y'); await new Promise(z => setTimeout(z, 5)); assert.equal(s.of('/x/y').kind, 'web');
 });
+
+test('Codex, Muse Code, Antigravity and OpenCode live in the same village', () => {
+  const { translate } = require('../server/others'), r = rig(), go = (who, e) => r.w.event(translate(who, e)), last = () => r.get().slice(-1)[0];
+  go('codex', { session_id: 'x', cwd: '/a/budget', hook_event_name: 'UserPromptSubmit', prompt: 'Make the budget app work offline', model: 'some-model' }); go('codex', { session_id: 'x', hook_event_name: 'PreToolUse', tool_name: 'apply_patch', tool_input: { command: '*** Begin Patch\n*** Update File: src/store.js\n+secret' } });
+  assert.deepEqual([last().w, last().n, last().a], ['codex', 'budget', 'edit']); let h = r.w.house(last().id); assert.deepEqual([h.now, h.m], ['Edit store.js', 'some-model']); assert.ok(!JSON.stringify(h).includes('secret'));
+  go('codex', { session_id: 'x', hook_event_name: 'PermissionRequest', tool_name: 'Bash', tool_input: {} }); assert.equal(last().s, 'ask'); go('codex', { session_id: 'x', hook_event_name: 'Interrupt' }); assert.equal(last().s, 'idle');
+  const g = (n, m) => go('agy', Object.assign({ hookEventName: n, conversationId: 'c', rootConversationId: 'c', cwd: '/a/moon', modelName: 'gem', lastUserInput: 'Make the lander easier to land' }, m));
+  g('PreInvocation', { invocationNum: 0 }); g('PostToolUse', { toolCall: { name: 'run_command', args: { CommandLine: 'x', toolSummary: 'Run the game' } } }); assert.deepEqual([last().w, last().a, r.w.house(last().id).now, r.w.house(last().id).goal], ['agy', 'run', 'Run the game', 'Make the lander easier to land']);
+  g('PreInvocation', { invocationNum: 1 }); assert.equal(last().a, 'run'); g('PostToolUse', { conversationId: 'kid', toolCall: { name: 'read_file', args: { Path: '/z/a.txt' } } }); assert.deepEqual([last().k, last().w, last().a], ['helper', 'agy', 'read']); g('Stop', { conversationId: 'kid', fullyIdle: true }); assert.equal(last().k, 'code');
+  g('Stop', { fullyIdle: false }); assert.equal(last().s, 'work'); assert.equal(translate('agy', { conversationId: 'c', toolCall: { name: 'read_file' } }, 'PostToolUse').tool_name, 'Read'); assert.equal(translate('agy', { conversationId: 'c' }, 'PreToolUse'), null); g('Stop', { fullyIdle: true, terminationReason: 'NO_TOOL_CALL' }); assert.equal(last().s, 'done');
+  go('muse', { session_id: 'x', cwd: '/a/songs', hook_event_name: 'PreToolUse', tool_name: 'bash', tool_input: { command: 'ls' } }); assert.deepEqual([last().w, last().a], ['muse', 'run']); assert.equal(r.get().filter(a => a.k === 'code').length, 3);
+  for (const bad of ['constructor', '__proto__', 'nope']) assert.equal(translate(bad, { session_id: 'x', hook_event_name: 'Stop' }), null); assert.equal(translate('agy', null), null); assert.equal(translate('codex', {}), null);
+});
+test('the visitors installer adds, repeats and removes cleanly', () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'v-')), run = (...a) => require('child_process').execFileSync(process.execPath, [path.join(__dirname, '../hooks/install-others.js'), ...a], { env: { PATH: process.env.PATH, VILLAGE_HOME: d } }), rd = f => JSON.parse(fs.readFileSync(path.join(d, f), 'utf8'));
+  fs.mkdirSync(path.join(d, '.codex')); fs.writeFileSync(path.join(d, '.codex/hooks.json'), JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'mine' }] }] } }));
+  run('codex', 'agy', 'muse', 'opencode'); run('codex', 'agy', 'muse', 'opencode'); assert.equal(rd('.codex/hooks.json').hooks.Stop.length, 2); assert.equal(rd('.config/muse/settings.json').schema_version, 1); assert.equal(rd('.gemini/config/hooks.json')['claude-village'].Stop.length, 1); assert.ok(!('PreToolUse' in rd('.gemini/config/hooks.json')['claude-village'])); assert.ok(fs.existsSync(path.join(d, '.config/opencode/plugins/claude-village.js')));
+  run('--remove', 'codex', 'agy', 'muse', 'opencode'); assert.deepEqual(rd('.codex/hooks.json').hooks, { Stop: [{ hooks: [{ type: 'command', command: 'mine' }] }] }); assert.deepEqual(rd('.gemini/config/hooks.json'), {}); assert.ok(!fs.existsSync(path.join(d, '.config/opencode/plugins/claude-village.js')));
+});

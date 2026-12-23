@@ -7,7 +7,7 @@ const isGoal = p => typeof p === 'string' && !/^\s*[</]/.test(p) && p.trim().len
 function step(e) {
   const i = e.tool_input || {}, f = i.file_path || i.path || i.notebook_path;
   let host = ''; try { host = new URL(i.url).hostname; } catch (x) { /* no address */ }
-  return tidy(i.description || (f ? e.tool_name + ' ' + path.basename(String(f)) : '') || (i.query && 'Look up: ' + i.query) || (host && 'Read ' + host) || (i.pattern && 'Search for ' + i.pattern) || String(e.tool_name || '').replace(/^mcp__/, '').replace(/_+/g, ' '), 100);
+  return tidy(i.description || (f ? e.tool_name + ' ' + path.basename(String(f)) : '') || (i.query && 'Look up: ' + i.query) || (host && 'Read ' + host) || (i.pattern && 'Search for ' + i.pattern) || (e.tool_name === 'Bash' && 'Run a command') || String(e.tool_name || '').replace(/^mcp__/, '').replace(/_+/g, ' '), 100);
 }
 // For a session that was open before the village: Claude Code's own log has the last prompt and a title.
 function fromLog(file) {

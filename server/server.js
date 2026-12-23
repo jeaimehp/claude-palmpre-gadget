@@ -2,7 +2,7 @@
 'use strict';
 // Status server. Hooks post to it from this Mac only; the phone reads /state with a secret key.
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
-const { World } = require('./state'), { Desk, seal } = require('./approve'), duet = require('./duet'), { Signs } = require('./icons');
+const { World } = require('./state'), { Desk, seal } = require('./approve'), duet = require('./duet'), { Signs } = require('./icons'), { translate } = require('./others');
 const DIR = process.env.GADGET_HOME || path.join(os.homedir(), '.config', 'claude-palmpre-gadget');
 const CONF = path.join(DIR, 'config.json');
 
@@ -30,7 +30,7 @@ function create(conf, world) {
       if (!isLocal(from) || req.headers['x-gadget'] !== '1' || req.headers.origin) return send(403);
       let size = 0; const parts = [];
       req.on('data', d => { size += d.length; if (size <= 8e6) parts.push(d); });
-      req.on('end', () => { if (size > 8e6) return send(413); let ok = false; try { ok = world.event(JSON.parse(Buffer.concat(parts))); } catch (e) { /* bad JSON */ } send(ok ? 204 : 400); });
+      req.on('end', () => { if (size > 8e6) return send(413); let ok = false; try { const e = JSON.parse(Buffer.concat(parts)), who = url.searchParams.get('who'); ok = world.event(who ? translate(who, e, url.searchParams.get('ev')) : e); } catch (e) { /* bad JSON */ } send(ok ? 204 : 400); });
       return;
     }
     if (req.method === 'POST' && url.pathname === '/ask') {

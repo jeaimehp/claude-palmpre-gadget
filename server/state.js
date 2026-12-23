@@ -5,7 +5,7 @@ const crypto = require('crypto'), { tidy, isGoal, step, fromLog } = require('./d
 const path = require('path');
 
 const MIN = 60 * 1000;
-const LIMITS = { session: 3 * 60 * MIN, helper: 45 * MIN, quiet: 20 * MIN, doze: 5 * MIN };
+const LIMITS = { session: 3 * 60 * MIN, guest: 60 * MIN, helper: 45 * MIN, quiet: 20 * MIN, doze: 5 * MIN };
 const TOOLS = {
   Read: 'read', Grep: 'read', Glob: 'read', LS: 'read', LSP: 'read', NotebookRead: 'read', ToolSearch: 'read', Skill: 'read',
   Edit: 'edit', Write: 'edit', MultiEdit: 'edit', NotebookEdit: 'edit', TodoWrite: 'plan', TaskCreate: 'plan', TaskUpdate: 'plan', EnterPlanMode: 'plan',
@@ -34,6 +34,7 @@ class World {
     let s = this.sessions.get(id);
     if (!s) { s = { id, s: 'idle', a: 'rest', since: t, seen: t, helpers: new Map() }; this.sessions.set(id, s); }
     if (typeof e.cwd === 'string' && !s.n) s.dir = e.cwd, s.n = clean(path.basename(e.cwd), 24) || 'home';
+    if (e.who) s.w = e.who; if (typeof e.model === 'string' && e.who && !e.agent_id) { s.m = clean(e.model, 24); s.local = e.local === true; }
     s.seen = t; if (typeof e.transcript_path === 'string') s.file = e.transcript_path;
     let who = s;
     if (typeof e.agent_id === 'string' && name !== 'SubagentStop') {
@@ -61,6 +62,9 @@ class World {
         else if (/^(elicitation_dialog|elicitation_url_dialog|agent_needs_input)$/.test(e.notification_type)) this.set(who, 'ask', 'question');
         break;
       case 'Stop': endsWithQuestion(e.last_assistant_message) ? this.set(s, 'ask', 'question') : this.set(s, 'done', 'rest'); break;
+      case 'Thinking': this.set(who, 'work', 'think'); break;
+      case 'Working': this.set(who, 'work', who.s === 'work' ? null : 'think'); break;
+      case 'Interrupt': this.set(s, 'idle', 'rest'); break;
       case 'StopFailure': this.set(s, 'error', 'rest'); break;
     }
     return true;
@@ -70,7 +74,7 @@ class World {
   house(id) {
     this.sweep(); const s = this.sessions.get(id); if (!s) return null; const t = this.now(), age = x => Math.max(0, Math.round((t - x.since) / 1000));
     if (!s.goal && s.file) s.goal = fromLog(s.file);
-    return { n: s.n || 'session', goal: s.goal || '', now: s.now || '', s: s.s, a: s.a, t: age(s), in: [...s.helpers.values()].slice(0, 6).map(h => ({ id: h.id, n: h.n, job: h.job || '', now: h.now || '', s: h.s, a: h.a, t: age(h) })) };
+    return { w: s.w, m: s.m, local: s.local || undefined, n: s.n || 'session', goal: s.goal || '', now: s.now || '', s: s.s, a: s.a, t: age(s), in: [...s.helpers.values()].slice(0, 6).map(h => ({ id: h.id, n: h.n, job: h.job || '', now: h.now || '', s: h.s, a: h.a, t: age(h) })) };
   }
   nameOf(sid) { const s = this.sessions.get(hash(sid)); return s && s.n || 'Claude'; }
   answered(e) { const s = this.sessions.get(hash(e.session_id)), w = s && (e.agent_id ? s.helpers.get(hash(e.agent_id)) : s); if (w && w.s === 'ask') this.set(w, 'work', 'think'); }
@@ -79,7 +83,7 @@ class World {
   sweep() {
     const t = this.now();
     for (const [id, s] of this.sessions) {
-      if (t - s.seen > LIMITS.session) { this.sessions.delete(id); continue; }
+      if (t - s.seen > (s.w && s.s === 'idle' ? LIMITS.guest : LIMITS.session)) { this.sessions.delete(id); continue; }
       for (const [h, x] of s.helpers) if (t - x.seen > LIMITS.helper) s.helpers.delete(h);
       if (s.s === 'work' && !s.helpers.size && t - s.seen > LIMITS.quiet) { s.s = 'quiet'; s.since = s.seen; }
       if (s.s === 'done' && t - s.since > LIMITS.doze) { s.s = 'idle'; s.since += LIMITS.doze; }
@@ -94,8 +98,8 @@ class World {
       i++;
       const age = x => Math.max(0, Math.round((t - x.since) / 1000));
       const sign = opts && opts.signs ? opts.signs.of(s.dir) : null;
-      out.push({ id: s.id, i: sign ? sign.kind : undefined, pic: sign && sign.png ? 1 : undefined, k: 'code', n: hide ? 'Session ' + i : s.n || 'session', s: s.s, a: s.a, t: age(s) });
-      for (const h of s.helpers.values()) out.push({ id: h.id, p: s.id, k: 'helper', n: h.n, s: h.s, a: h.a, t: age(h) });
+      out.push({ id: s.id, i: sign ? sign.kind : undefined, pic: sign && sign.png ? 1 : undefined, w: s.w, k: 'code', n: hide ? 'Session ' + i : s.n || 'session', s: s.s, a: s.a, t: age(s) });
+      for (const h of s.helpers.values()) out.push({ id: h.id, p: s.id, w: s.w, k: 'helper', n: h.n, s: h.s, a: h.a, t: age(h) });
     }
     return { v: 1, agents: out, duet: 'unavailable' };
   }

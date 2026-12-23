@@ -29,7 +29,8 @@
   var FIRE = [[62, 124], [98, 124], [66, 136], [94, 136], [80, 138], [54, 134], [106, 134]], CROSS = [54, 104, 164, 216, 268];
   var DOING = { think: 'thinking', read: 'reading', edit: 'editing files', plan: 'planning', run: 'running stuff', web: 'on the web', team: 'leading a team', tool: 'using a tool' };
 
-  function helperRow(n) { return /explor/i.test(n) ? 4 : /plan/i.test(n) ? 5 : /web|fetch|search|guide|docs/i.test(n) ? 6 : 7; }
+  var GUEST = { opencode: [9, 'OpenCode'], codex: [10, 'Codex'], muse: [11, 'Muse Code'], agy: [12, 'Antigravity'] };
+  function helperRow(n, w) { return GUEST[w] ? GUEST[w][0] + 4 : /explor/i.test(n) ? 4 : /plan/i.test(n) ? 5 : /web|fetch|search|guide|docs/i.test(n) ? 6 : 7; }
   function hutFor(id) { var used = {}, k, i; if (huts[id] !== undefined) return huts[id]; for (k in huts) used[huts[k]] = 1; for (i = 0; i < 9; i++) if (!used[i]) return (huts[id] = i); return (huts[id] = 8); }
   function lane(y) { return y < 100 ? 72 : y < 170 ? 136 : 208; }
   function route(c, x, y) {
@@ -61,11 +62,11 @@
       if (!c) {
         s = HUT[hutFor(a.p || a.id)];
         c = chars[a.id] = { id: a.id, x: s[0], y: s[1], path: [], born: now, moved: 0, dir: 1 };
-        c.row = a.k == 'duet' ? 8 : a.k == 'helper' ? helperRow(a.n) : hutFor(a.id) % 4;
+        c.row = a.k == 'duet' ? 8 : a.k == 'helper' ? helperRow(a.n, a.w) : GUEST[a.w] ? GUEST[a.w][0] : hutFor(a.id) % 4;
         if (a.p && chars[a.p]) { c.x = chars[a.p].x; c.y = lane(chars[a.p].y); }
       }
       c.i = a.i; if (a.pic && !c.pic && C.urls) { c.pic = new Image(); c.pic.src = C.urls[which % C.urls.length] + '/icon?k=' + C.key + '&id=' + a.id; }
-      c.p = a.p; c.k = a.k; c.n = a.n; if (c.s != a.s) c.changed = now; c.s = a.s; c.a = a.a; c.t = a.t; c.at = now;
+      c.p = a.p; c.w = a.w; c.k = a.k; c.n = a.n; if (c.s != a.s) c.changed = now; c.s = a.s; c.a = a.a; c.t = a.t; c.at = now;
     }
     if (!codes) { seen.home = 1; if (!chars.home) chars.home = { id: 'home', x: 80, y: 138, path: [], row: 0, dir: 1, k: 'home' }; c = chars.home; c.s = 'idle'; c.n = 'Nobody working'; c.a = 'rest'; c.t = 0; c.at = now; }
     order = [];
@@ -147,7 +148,7 @@
       text(c, 'STATUS', 12, 85, 0, 2, -1); text(c, cut(does(d).replace('!', '') + (d.s == 'listed' ? '' : ', ' + ago(d.t < 60 ? d.t : Math.floor(d.t / 60) * 60)), 36), 12, 98, 0, 0, -1); n1 = d.now ? wrap(d.now, 36, 2) : []; for (i = 0; i < n1.length; i++) text(c, n1[i], 12, 109 + i * 11, 0, 0, -1); }
     var p = null, l = d['in']; for (i = 0; i < l.length; i++) if (l[i].id == room.pick) p = l[i];
     if (p) { g1 = wrap(p.job || p.now || 'No details yet', 36, 2); write('say', [[cut(p.n, 18), 2, 0, 1, 0, -1], [p.duet && p.s == 'listed' ? 'Not live' : cut(does(p).replace('!', '') + ', ' + ago(p.t), 36), 2, 18, 0, 0, -1], [g1[0], 2, 28, 0, 2, -1], [g1[1] || '', 2, 38, 0, 2, -1]]); }
-    else write('say', [[cut(d.n, 18), 2, 0, 1, 0, -1], [l.length ? l.length + (l.length == 1 ? ' helper here. Tap to ask.' : ' helpers here. Tap one.') : 'No helpers here right now', 2, 20, 0, 0, -1], ['Tap the door to go back out', 2, 36, 0, 2, -1]]);
+    else write('say', [[cut(d.n, 18), 2, 0, 1, 0, -1], [(GUEST[d.w] ? GUEST[d.w][1] : room.id.indexOf('duet') ? 'Claude Code' : 'Claude Duet') + (d.m ? ': ' + cut(d.m, 18) : '') + (d.local ? ' at home' : ''), 2, 18, 0, 2, -1], [l.length ? l.length + (l.length == 1 ? ' helper here. Tap to ask.' : ' helpers here. Tap one.') : 'No helpers here right now', 2, 28, 0, 0, -1], ['Tap the door to go back out', 2, 38, 0, 2, -1]]);
     $('bar').className = d.s == 'ask' || d.s == 'error' ? d.s : '';
   }
   function person(row, a, p, now) {
@@ -157,7 +158,7 @@
   }
   function drawRoom(now) {
     var d = room.d, i, k = chars[room.id]; $('world').style.display = 'none'; g.fillStyle = '#2b1f26'; g.fillRect(0, 0, 320, 440); g.drawImage(roomArt, 0, 140); if (!d) return text(g, 'Knocking...', 160, 300, 1, 1);
-    person(k ? k.row : 8, d, SPOT[0], now); for (i = 0; i < d['in'].length; i++) person(d['in'][i].duet ? 8 : helperRow(d['in'][i].n), d['in'][i], SPOT[i + 1], now);
+    person(k ? k.row : GUEST[d.w] ? GUEST[d.w][0] : 8, d, SPOT[0], now); for (i = 0; i < d['in'].length; i++) person(d['in'][i].duet ? 8 : helperRow(d['in'][i].n, d.w), d['in'][i], SPOT[i + 1], now);
     if (now - room.at > 90000) leave();
   }
   function tapRoom(p) {
@@ -266,6 +267,7 @@
     }
     if (!best) return;
     cardId = best.id; cardUntil = +new Date() + 10000; var k = $('card'), l = [[cut(best.n, 15), 0, 0, 1, 0, -1], [cut(does(best), 15), 0, 22, 1, 0, -1]], n = 0;
+    if (GUEST[best.w] && !best.p) l.push([GUEST[best.w][1], 0, 66, 0, 2, -1]);
     if (best.k == 'duet') l.push(['Claude Duet. You set this.', 0, 66, 0, 2, -1]);
     if (best.k != 'home' && best.s != 'listed') l.push(['For ' + ago(best.t), 0, 50, 0, 2, -1]); if (best.p && chars[best.p]) l.push([cut('Helping ' + chars[best.p].n, 31), 0, 66, 0, 2, -1]);
     for (i = 0; i < order.length; i++) if (order[i].p == best.id) n++; if (n) l.push([n + (n == 1 ? ' helper' : ' helpers') + ' out working', 0, 66, 0, 2, -1]);
