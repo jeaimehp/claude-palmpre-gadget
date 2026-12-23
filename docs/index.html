@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Village on a Palm Pre</title>
+<meta name="description" content="An old Palm Pre Plus turned into a desk gadget: a pixel village where every Claude agent is a character.">
+<meta property="og:title" content="Claude Village on a Palm Pre"><meta property="og:description" content="A pixel village on a 2010 phone that shows what my Claude agents are doing."><meta property="og:image" content="http://jeaimehpc.com/claude-palmpre-gadget/images/photo-village.jpg">
+<link rel="icon" href="icon.png">
+<style>
+:root{--grass:#80d078;--leaf:#23614a;--sand:#f7ecc9;--ink:#2b2f45;--blue:#5078b8;--soft:#b8d0f0;--clay:#b9552f;--paper:#fdfdf8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:18px/1.65 -apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--paper)}
+a{color:#2c5aa0}h1,h2,h3{line-height:1.2;text-wrap:balance}h1{font-size:clamp(2rem,5vw,3.1rem);margin:0 0 .5em}h2{font-size:clamp(1.5rem,3.4vw,2rem);margin:0 0 .7em}h3{margin:0 0 .3em;font-size:1.12rem}
+.w{max-width:1060px;margin:auto;padding:0 22px}section{padding:58px 0}img{max-width:100%;height:auto}.px{image-rendering:pixelated}
+nav{background:var(--ink)}nav .w{display:flex;flex-wrap:wrap;gap:4px 22px;padding-top:11px;padding-bottom:11px}nav a{color:#fff;text-decoration:none;font-size:.95rem}nav a:hover,nav a:focus{text-decoration:underline}nav a:first-child{font-weight:700;margin-right:auto}
+header{background:var(--grass);padding:52px 0}header .w{display:grid;grid-template-columns:1fr auto;gap:52px;align-items:center}header p{font-size:1.15rem;max-width:33em}
+.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;padding:11px 19px;border-radius:8px;margin:6px 8px 0 0;font-weight:600}.btn.alt{background:#fff;color:var(--ink)}
+.pre{background:#15161d;border-radius:46px;padding:44px 17px 62px;width:354px;margin:auto;position:relative;box-shadow:0 14px 34px rgba(20,40,30,.35)}.pre iframe{display:block;width:320px;height:480px;border:0;border-radius:6px;background:#2b1f26}.pre:after{content:"";position:absolute;bottom:27px;left:50%;width:46px;height:5px;margin-left:-23px;border-radius:4px;background:#8d92a5}.pre:before{content:"";position:absolute;top:19px;left:50%;width:62px;height:8px;margin-left:-31px;border-radius:5px;background:#3a3d4b}
+.hint{text-align:center;font-size:.92rem;margin:14px 0 0}
+.say{background:#fff;border:5px solid var(--blue);box-shadow:inset 0 0 0 3px var(--soft);border-radius:12px;padding:20px 26px}
+.sand{background:var(--sand)}.g{display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+table{border-collapse:collapse;width:100%;background:#fff}td,th{text-align:left;padding:10px 14px;border-bottom:1px solid #ddd9c6;vertical-align:top}.scroll{overflow-x:auto}
+pre{background:var(--ink);color:#f4f4ee;padding:18px 20px;border-radius:10px;overflow-x:auto;font-size:.88rem;line-height:1.6}code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+ol.story{list-style:none;padding:0;margin:0}ol.story>li{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:36px;padding:30px 0;border-top:3px dotted #c9bd92}ol.story>li.solo{grid-template-columns:minmax(0,46em)}ol.story p{margin:.4em 0 .9em}ol.story figure{margin:0}figcaption{font-size:.86rem;line-height:1.45;margin-top:6px}ol.story img{border-radius:8px}
+footer{background:var(--leaf);color:#fff;padding:34px 0;font-size:.95rem}footer a{color:#fff}
+@media(max-width:820px){header .w,ol.story>li{grid-template-columns:1fr}ol.story figure{max-width:300px}section{padding:42px 0}}
+@media(max-width:390px){.pre{transform:scale(.88);transform-origin:top center;margin:0 -20px -50px}}
+</style></head><body>
+<nav><div class="w"><a href="#top">Claude Village</a><a href="#cast">Who's who</a><a href="#how">How it works</a><a href="#build">Build one</a><a href="#story">Story</a><a href="#faq">Questions</a><a href="https://github.com/jeaimehp/claude-palmpre-gadget">GitHub</a></div></nav>
+<header id="top"><div class="w"><div>
+<h1>My old Palm Pre has a new job</h1>
+<p>It sits on my desk and shows me what Claude is up to. Every Claude agent on my Mac is a little character in a pixel village. They read at the library, edit in the workshop, and run commands at the forge. When one needs me, it stops and waves.</p>
+<p>The village on this page is the same code that runs on the phone, playing a made-up day.</p>
+<a class="btn" href="#build">Build one</a><a class="btn alt" href="https://github.com/jeaimehp/claude-palmpre-gadget">See the code</a></div>
+<div><div class="pre"><iframe src="demo/index.html?demo" title="Playable demo of the village"></iframe></div><p class="hint">Tap a character. Drag sideways to look around.</p></div></div></header>
+
+<section id="cast"><div class="w"><h2>Who's who</h2>
+<p><img class="px" src="images/cast.png" width="800" height="96" alt="Nine characters: four orange sessions with blue, green, purple and yellow scarves, four smaller helpers with a brown hat, blue beret, purple headset and yellow hard hat, and purple and teal Claude Duet"></p>
+<div class="g"><div><h3>Sessions</h3>The orange ones with scarves. Each Claude Code session gets its own house with the project's name on it.</div><div><h3>Helpers</h3>The small ones. Brown hat explores, blue beret plans, headset researches the web, hard hat does everything else. They show up when launched and leave when they're done.</div><div><h3>Claude Duet</h3>Purple and teal, with its own house. Duet runs in the cloud and I haven't found an official way to read its status, so for now it naps under a "no status" sign.</div></div></div></section>
+
+<section class="sand"><div class="w"><h2>Reading the village from across the desk</h2><div class="scroll"><table><tr><th>You see</th><th>It means</th></tr>
+<tr><td>At the library, workshop, forge or tower</td><td>Reading, editing, running commands, or on the web</td></tr><tr><td>Out front of its house with dots</td><td>Thinking, or leading a team</td></tr>
+<tr><td>Waving with a <b>?</b> and an orange frame</td><td>It has a question for you</td></tr><tr><td>Waving with a <b>!</b></td><td>It needs your permission</td></tr><tr><td>Confetti</td><td>Done</td></tr><tr><td>Napping by the campfire</td><td>Resting</td></tr><tr><td>Dizzy with an <b>x</b></td><td>It hit an error</td></tr><tr><td>The whole village goes dark</td><td>The phone lost the Mac, so it won't show old news</td></tr></table></div></div></section>
+
+<section id="how"><div class="w"><h2>How it works</h2><div class="g">
+<div><h3>Claude Code speaks up</h3>It can run a small command whenever something happens, called a hook. Mine pass along each event in the background.</div>
+<div><h3>The Mac keeps the list</h3>A small server turns those events into who is doing what. It throws away prompts, code, commands and file names.</div>
+<div><h3>The Pre draws it</h3>The app checks in once a second over Wi-Fi and moves everybody around. If Wi-Fi won't play along, the USB cable works too.</div></div></div></section>
+
+<section id="build" class="sand"><div class="w"><h2>Build one</h2>
+<p>You need a Palm Pre Plus, a Mac with Claude Code and Node, Java, and the wonderful <a href="https://github.com/webOSArchive/webOS-SDK-Redux">webOS SDK Redux</a>. Back up the phone first, then turn on Developer Mode by typing <code>webos20090606</code> on the home screen. Then:</p>
+<pre>git clone https://github.com/jeaimehp/claude-palmpre-gadget.git
+cd claude-palmpre-gadget
+tools/service.sh install     # the server, now and at every login
+node hooks/install.js        # adds the hooks, after backing up your settings
+tools/deploy.sh              # puts the app on the Pre and opens it</pre>
+<p>The <a href="https://github.com/jeaimehp/claude-palmpre-gadget#set-it-up">README has every step</a>, including how to join Wi-Fi without the phone's keyboard and how to remove it all.</p></div></section>
+
+<section id="story"><div class="w"><h2>How it went</h2><p>I plugged in the phone, told Claude Code what I wanted, and let it work. Here's the real order of things, including the parts that didn't work the first time.</p><ol class="story">
+<li class="solo"><div><h3>What is this thing?</h3><p>I asked Claude what was plugged into my Mac. It came back with a Palm Pre Plus: 16 GB of storage, webOS 1.4.5.1, and still holding a charge.</p><p>Before touching anything we backed it up, all 3,593 files. The first check passed in under a second, which was too good to be true. It had compared the Mac's memory to itself. The second check read the actual phone, and everything matched.</p></div></li>
+<li class="solo"><div><h3>Developer Mode, the old way</h3><p>You turn it on by typing a secret code on the home screen. The first one is the Konami code with letters. I kept thinking search was getting in my way, but that's how it works: you type right through it. The short code, <code>webos20090606</code>, was a lot kinder to a flaky keyboard.</p></div></li>
+<li><div><h3>First light</h3><p>Before drawing anything cute, we had to know if the phone could keep up. Eight orange squares, bouncing. It ran at almost 50 frames a second.</p><p>See where it says "waiting for Mac"? The message had made it to the phone, but the app wasn't allowed to read that folder. We tried other routes and two worked.</p><p>I also pointed a webcam at the phone, so Claude could look at the screen for itself.</p></div><figure><img src="images/photo-first-test.jpg" alt="The Pre showing orange squares on green and the words waiting for Mac" loading="lazy"><figcaption>The first test. Ugly, and exactly what we needed.</figcaption></figure></li>
+<li><div><h3>One character turned into a village</h3><p>I first asked for one character that works when Claude works. Then I thought about all the helpers Claude sends out, and wanted a whole world of them.</p><p>The first village had houses, a campfire, and round little guys with leaves on their heads. It worked, but I wanted it to feel like the handheld monster games.</p></div><figure><img src="images/first-look.png" class="px" width="250" alt="The first village, with darker grass and round characters" loading="lazy"><figcaption>The first village</figcaption></figure></li>
+<li><div><h3>Brighter grass, better hats</h3><p>So the grass got brighter, the roofs got shiny, and the bottom of the screen became a proper dialogue box. The characters were redrawn after the Claude Code mascot. One helper was wearing a wizard cap. I said no wizard caps. It has a headset now.</p><p>The pixel lettering looked great on the Mac and plain on the phone, because webOS 1.4.5 ignores web fonts. Now every letter is a picture.</p></div><figure><img class="px" src="images/phone-question.png" width="250" alt="Screenshot from the Pre: garden-site has a question" loading="lazy"><figcaption>An exact screenshot saved by the phone</figcaption></figure></li>
+<li><div><h3>It walked in by itself</h3><p>When the hooks went live, a character showed up in the village. It was the Claude session building the village.</p><p>Then we stopped the server on purpose. The village went dark, said it lost my Mac, and came back when the server did.</p></div><figure><img src="images/photo-village.jpg" alt="The Pre running the finished village" loading="lazy"><figcaption>On the desk. The screen is dimmed so the webcam could see it.</figcaption></figure></li></ol></div></section>
+
+<section id="faq" class="sand"><div class="w"><h2>Questions</h2>
+<h3>Does the phone see my code?</h3><p>No. It gets the project folder's name, the kind of agent, its state, and the kind of work. You can hide the names too.</p>
+<h3>Is it safe to put a phone this old on my Wi-Fi?</h3><p>Use a network you trust. The status goes over plain HTTP because the phone can't do modern encryption, and anyone already on your network could read it. I wouldn't browse the web or sign in to anything on it.</p>
+<h3>Can I answer Claude from the phone?</h3><p>Not yet. It only shows you that you're needed.</p>
+<h3>What about agents in the cloud?</h3><p>Only Claude Code sessions on the Mac show up.</p>
+<h3>Will another webOS phone work?</h3><p>Maybe. I've only tried the Pre Plus. If you try one, <a href="https://github.com/jeaimehp/claude-palmpre-gadget/issues">let me know</a>.</p></div></section>
+<footer><div class="w"><p>By <a href="https://github.com/jeaimehp">Je'aime Powell</a>, built with Claude Code. Code is MIT licensed. Thanks to <a href="https://www.webosarchive.org">webOS Archive</a> for keeping these phones useful.</p><p>An unofficial hobby project with fan-art characters. Not made or endorsed by Anthropic, Palm, HP or Nintendo.</p></div></footer>
+</body></html>

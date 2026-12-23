@@ -1,0 +1,6 @@
+/phone/config.js
+node_modules/
+*.ipk
+.DS_Store
+private/
+*.log
